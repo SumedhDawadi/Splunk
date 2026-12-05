@@ -127,7 +127,7 @@ Imagine you have a small company with:
 - 1 firewall.
 - 1 Windows server.
 
-You install Splunk Enterprise on one machine and use it to collect, store, and search all the logs.
+You install Splunk Enterprise on one machine and use it to collect, store, and search all the logs. Meaning - When we have indexer and search head in the same server  that becomes a single instance 
 
 **Limitation:**
 
@@ -142,7 +142,7 @@ You install Splunk Enterprise on one machine and use it to collect, store, and s
 
 **What is it?**
 
-A Distributed Deployment separates Splunk components across multiple machines.
+A Distributed Deployment separates Splunk components across multiple machines. Meaning Indexer and Search head are deployed in 2 different server. 
 
 For example:
 
@@ -238,3 +238,44 @@ If one Search Head becomes unavailable, another available member can continue pr
 | Clustered | Multiple Splunk instances work together as a coordinated cluster | Enterprise environments requiring availability and scalability |
 
 **Important Note:** Clustering is not completely separate from distributed deployment. A clustered deployment is a type of distributed architecture that adds coordinated cluster functionality.
+
+### License Master ; 
+ License master (now called a license manager) is the central "referee" that holds your Splunk license and tracks how much data your Splunk servers are using. Central Splunk server that holds your license file and tracks how much daily data your other Splunk servers are using. 
+ ### Simple Use Case: Splunk License Manager
+
+Imagine a company has **5 Splunk servers** handling logs from different offices and purchases a **100 GB/day license**.
+
+#### A. Without a License Manager
+
+You would need to split the 100 GB/day license into five separate 20 GB/day licenses and install one on each server.
+
+**Example:**
+
+- Office A sends 30 GB of data.
+- Office B sends 5 GB of data.
+- The remaining offices send their respective data volumes.
+
+Office A triggers a license warning because it exceeds its individual 20 GB limit, even though the company as a whole has only consumed 35 GB.
+
+#### B. With a License Manager
+
+Instead of installing separate licenses on all five servers, you upload the single **100 GB/day license** to one server (the License Manager).
+
+Then, you connect the other four Splunk servers to it.
+
+**Benefits:**
+
+- All five servers share a centralized license pool.
+- License usage is managed centrally.
+- You don't need to upload or renew licenses individually on every server.
+- License administration becomes easier.
+
+### **What is we lost the connection of License master :** We will still have the data but we can't search 
+
+## Hardware and Software Requirement: 
+
+<img width="1553" height="704" alt="Screenshot 2026-12-05 at 12 53 43 PM" src="https://github.com/user-attachments/assets/aa6fa217-24b8-425d-b285-81880746226e" />
+
+## Installing Splunk  -  Things to remember and understand 
+
+
