@@ -279,3 +279,24 @@ Then, you connect the other four Splunk servers to it.
 ## Installing Splunk  -  Things to remember and understand 
 
 
+
+- :8000 : It is accessible only in port 8000
+
+
+
+
+
+
+
+## Understanding Splunk APP
+- Applications that runs in Splunk
+- Provides User interface
+- Every App has specific sort of data and knowledge
+- It may include custome dashboard for certain applications
+
+### To get Apps --> Click on 9 dot's on the right corner --> click manager apps. 
+--> Some important apps are : Network and Security , Security Compliance and Fraud , Vulnerability Scanning , SIEM , Sandbox Threat Intel , Network Access control , Investigative
+
+#### Mostly we work with (most important) 
+- Splunk Enterprise Security : ( To access you need to talk to Splunk sales team) : use cases including continuous security monitoring, advanced threat detection, compliance, incident investigation, forensics and incident response.
+- Splunk Security Essential : 
