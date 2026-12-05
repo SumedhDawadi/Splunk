@@ -300,3 +300,172 @@ Then, you connect the other four Splunk servers to it.
 #### Mostly we work with (most important) 
 - Splunk Enterprise Security : ( To access you need to talk to Splunk sales team) : use cases including continuous security monitoring, advanced threat detection, compliance, incident investigation, forensics and incident response.
 - Splunk Security Essential : 
+
+### Data Ingestion and Parsing : 
+- Different log sources including network data, application data and Vulnerability scanner data and much has diffrent log sources. It upto log collection (universal forwarder) goes to indexer and then Search head
+- When it comes to data ingestion we can use a add-data to upload a .log file
+
+
+# Data Ingestion and Parsing in SIEM Engineering
+
+## What is it?
+
+Data Ingestion and Parsing are two of the most important steps in SIEM Engineering.
+
+In simple words:
+
+- **Data Ingestion:** Collecting security logs from different devices and systems and bringing them into your SIEM.
+- **Data Parsing:** Understanding those logs and organizing the information into meaningful fields so the SIEM can search, analyze, and detect threats.
+
+Let's understand both concepts with a real SOC example.
+
+---
+
+## Data Ingestion – Collecting the Logs
+
+Imagine you are a SIEM Engineer working for a company.
+
+Your company has:
+
+- 500 Windows computers.
+- 50 Linux servers.
+- 10 Firewalls.
+- 1 EDR solution.
+
+All these systems generate security logs.
+
+For example:
+
+- Windows generates login events.
+- Linux generates SSH login events.
+- Firewalls generate network traffic logs.
+- EDR generates malware detection alerts.
+
+Your job is to make sure these logs reach your SIEM platform, such as Splunk.
+
+### Example: Data Ingestion
+
+```text
+Windows Computers ──┐
+Linux Servers ──────┤
+Firewalls ──────────┼──> Forwarders / Data Inputs
+EDR Solutions ──────┘             |
+                                  v
+                            Splunk Indexers
+                                  |
+                                  v
+                            Search Heads
+```
+
+**In simple words:** Data Ingestion means collecting logs from different sources and bringing them into your SIEM.
+
+---
+
+## Data Parsing – Understanding the Logs
+
+Now imagine Splunk receives this raw Windows security event:
+
+```text
+2026-12-05 10:30:15
+EventCode=4625
+Computer=WORKSTATION-01
+User=admin
+SourceIP=192.168.1.50
+Status=Failure
+```
+
+This is raw log data.
+
+As a SIEM Engineer, you want Splunk to understand each piece of information separately.
+
+After parsing, Splunk can identify:
+
+| Field | Value |
+|---|---|
+| Timestamp | 2026-12-05 10:30:15 |
+| EventCode | 4625 |
+| Computer | WORKSTATION-01 |
+| User | admin |
+| SourceIP | 192.168.1.50 |
+| Status | Failure |
+
+Now you can search and analyze these fields.
+
+### Example: Find Failed Login Attempts
+
+```spl
+index=windows EventCode=4625
+| stats count by User, SourceIP
+```
+
+This helps a SOC analyst identify accounts and IP addresses generating failed login attempts.
+
+**In simple words:** Data Parsing means converting raw logs into structured information that your SIEM can understand and analyze.
+
+---
+
+## 3.3 Why Are Both Important in SIEM Engineering?
+
+| Data Ingestion | Data Parsing |
+|---|---|
+| Collects logs | Understands logs |
+| Brings data into SIEM | Extracts meaningful fields |
+| Ensures data reaches the SIEM | Makes data searchable and usable |
+| Example: Collect Windows logs | Example: Extract username and source IP |
+
+Think about it this way:
+
+- If ingestion fails, your SIEM might not receive important security logs.
+- If parsing fails, your SIEM might receive the logs but fail to correctly identify important fields.
+
+---
+
+## Real-World SOC Scenario
+
+Imagine an attacker tries to log in to an employee's Windows account 100 times.
+
+Here is how the SIEM handles the situation:
+
+1. **Data Ingestion:** Windows sends the security events to Splunk.
+2. **Data Parsing:** Splunk extracts the username, source IP, timestamp, and event code.
+3. **Detection:** A correlation rule identifies repeated failed login attempts.
+4. **Alert:** Splunk generates an alert for the SOC analyst.
+5. **Investigation:** The analyst investigates the source IP and targeted account.
+
+### Complete Process
+
+```text
+Log Generation
+      |
+      v
+Data Ingestion
+      |
+      v
+Data Parsing
+      |
+      v
+Threat Detection
+      |
+      v
+Alert Generation
+      |
+      v
+SOC Investigation
+```
+
+---
+
+## What Should You Learn as a SIEM Engineer?
+
+1. **Log Sources:** Windows, Linux, Firewalls, EDR.
+2. **Data Collection:** Universal Forwarders, Heavy Forwarders, APIs, Syslog.
+3. **Data Ingestion:** Inputs, data routing, ingestion monitoring.
+4. **Data Parsing:** Field extraction, timestamps, sourcetypes, event breaking.
+5. **Data Normalization:** Mapping different log formats into consistent fields.
+6. **Data Quality:** Missing fields, duplicate events, incorrect timestamps, and ingestion delays.
+
+---
+- **Data Ingestion** = Collecting the logs.
+- **Data Parsing** = Understanding and organizing the logs.
+- **Data Normalization** = Making data consistent across different log sources.
+- **Threat Detection** = Using the collected and structured data to identify suspicious activity.
