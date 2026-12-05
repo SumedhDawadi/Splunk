@@ -465,7 +465,9 @@ SOC Investigation
 6. **Data Quality:** Missing fields, duplicate events, incorrect timestamps, and ingestion delays.
 
 ---
-- **Data Ingestion** = Collecting the logs.
+- **Data Ingestion** = Collecting the logs. We can either add logs via installing agent (UF) or uploading via upload files such as logs including DHCP , attacker logs and more. 
 - **Data Parsing** = Understanding and organizing the logs.
 - **Data Normalization** = Making data consistent across different log sources.
 - **Threat Detection** = Using the collected and structured data to identify suspicious activity.
+
+## Search Processing Language (SPL) : 
