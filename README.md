@@ -2102,3 +2102,256 @@ index=botsv1 user="*admin*"
 - `administrator`
 - `test_admin`
 
+
+# SPL (Search Processing Language)
+
+## 1. Search for Specific Error Messages
+
+Search for events containing specific error-related keywords.
+
+```spl
+index=botsv1 ("error" OR "FAILED" OR "failure")
+```
+
+**Notes:**
+- This search looks for events containing any of the specified keywords.
+- This is not the most efficient way to investigate an issue because it searches broadly.
+- In a real SOC environment, narrow down your search using additional fields such as `src_ip`, `dest_ip`, `user`, and `EventCode`.
+
+---
+
+## 2. Filter Events by Source IP Address
+
+Search for events associated with a specific source IP address.
+
+```spl
+index=botsv1 src_ip="192.168.250.1"
+```
+
+**Notes:**
+- `src_ip` identifies the source IP address associated with an event.
+- Useful when investigating suspicious IP addresses or tracking activity from a particular host.
+- You can further narrow your investigation by adding fields such as `dest_ip`, `user`, or `action`.
+
+---
+
+## 3. Search for Login Failures
+
+Search for failed Windows login attempts using Event ID `4625`.
+
+```spl
+index=botsv1 EventCode=4625
+```
+
+**Notes:**
+- Windows Security Event ID `4625` indicates a failed logon attempt.
+- Useful for identifying potential brute-force attacks, unauthorized access attempts, and suspicious login activity.
+- You can also specify a time range using the **Time Range Picker** in Splunk's Search & Reporting interface.
+
+---
+
+## 4. Combine Searches with Wildcards for Flexible Filtering
+
+Use wildcards to search for values that contain a specific keyword or pattern.
+
+```spl
+index=botsv1 user="*admin*"
+```
+
+**Notes:**
+- The `*` wildcard represents zero or more characters.
+- This search looks for events where the `user` field contains the word `admin`.
+- Before using a field in your search, make sure that the field actually exists in your events.
+- Verify field availability in the **Interesting Fields** or **Selected Fields** section.
+
+**Example matches:**
+- `admin`
+- `administrator`
+- `test_admin`
+
+---
+
+## 5. Search for Specific Event IDs
+
+Search for multiple Windows Event IDs using the `IN` operator.
+
+```spl
+index=botsv1 EventCode IN (4623, 4625, 4634)
+```
+
+**Notes:**
+- The `IN` operator allows you to search for multiple values within the same field.
+- Useful when investigating multiple event types simultaneously.
+- You can use this approach to investigate authentication-related activity.
+
+**Example Event IDs:**
+- `4625` - An account failed to log on.
+- `4634` - An account was logged off.
+- `4623` - Verify the event ID before using it; it is not a standard Windows logoff event.
+
+---
+
+## 6. Filter Web Requests by URL Path
+
+Search for HTTP events targeting a specific URL path.
+
+```spl
+index=botsv1 sourcetype="stream:http" uri_path="/admin*"
+```
+
+**Notes:**
+- `sourcetype` identifies the type of data being searched.
+- `uri_path` represents the requested URL path.
+- The wildcard `*` allows you to search for paths beginning with `/admin`.
+- Useful for investigating suspicious web requests and unauthorized access attempts to administrative endpoints.
+
+---
+
+## 7. Search by Protocols and Application Stack
+
+Search for events associated with a specific network protocol.
+
+```spl
+index=botsv1 sourcetype="amazon_aws" protocols="tcp"
+```
+
+**Notes:**
+- `protocols` identifies the network protocol associated with the event, assuming the field exists.
+- Useful when investigating network traffic and filtering events based on protocols.
+- You can further investigate TCP, UDP, and other network-related activity depending on the available data.
+
+---
+
+## 8. Find Events Using User-Agent Strings
+
+Search for events containing a specific user-agent string, such as Googlebot.
+
+```spl
+index=botsv1 useragent="*googlebot*"
+```
+
+**Notes:**
+- `useragent` identifies the user-agent string associated with an HTTP request, assuming the field exists.
+- Useful when investigating web traffic, automated requests, and suspicious scanning activity.
+- This technique can help identify requests associated with tools such as `sqlmap`, `Metasploit`, and other automated security testing tools.
+- Be aware that user-agent strings can be spoofed, so they should not be treated as definitive evidence of a tool being used.
+
+---
+
+# Understanding the Difference Between `where` and `search`
+
+Both `where` and `search` are used to filter events in Splunk, but they serve different purposes.
+
+## 9. When to Use the `search` Command
+
+The `search` command filters events based on field values and search conditions.
+
+**Use `search` when:**
+
+### A. Direct Text Matches
+
+Use `search` when filtering simple, direct text values in fields.
+
+**Example:**
+
+```spl
+index=botsv1 | search user="admin"
+```
+
+**Note:**
+- Returns events where the `user` field matches `admin`.
+
+### B. Exact Match on Specific Fields
+
+When you need to match a known field value, `search` is effective and straightforward.
+
+**Example:**
+
+```spl
+index=botsv1 | search action="failed_login"
+```
+
+**Note:**
+- Filters events where the `action` field matches `failed_login`.
+
+### C. Multiple Simple Field Filters
+
+Use `search` to apply multiple basic conditions across different fields.
+
+**Example:**
+
+```spl
+index=botsv1 | search status="200" user="guest"
+```
+
+**Note:**
+- Returns events where the `status` field is `200` AND the `user` field is `guest`.
+- Both conditions must match.
+
+---
+
+## 10. When to Use the `where` Command
+
+The `where` command is useful when applying more complex conditional logic.
+
+**Use `where` when:**
+- Performing numeric comparisons.
+- Comparing values between fields.
+- Applying conditional expressions.
+- Filtering based on calculated fields.
+- Working with fields created or modified by previous search commands.
+
+**Example 1: Numeric Comparison**
+
+```spl
+index=botsv1 | where status=500
+```
+
+**Note:**
+- Returns events where the status field equals `500`.
+
+**Example 2: Greater Than Comparison**
+
+```spl
+index=botsv1 | where response_time > 5
+```
+
+**Note:**
+- Returns events where the response time is greater than 5.
+
+**Example 3: Comparing Two Fields**
+
+```spl
+index=botsv1 | where src_ip != dest_ip
+```
+
+**Note:**
+- Returns events where the source IP address differs from the destination IP address.
+
+**Example 4: Multiple Conditions**
+
+```spl
+index=botsv1 | where status=500 AND response_time > 5
+```
+
+**Note:**
+- Returns events where the HTTP status is `500` and the response time is greater than `5`.
+
+---
+
+## Quick Comparison: `search` vs `where`
+
+| Feature | search | where |
+|---|---|---|
+| Direct field filtering | Yes | Yes |
+| Exact value matching | Yes | Yes |
+| Numeric comparisons | Limited | Yes |
+| Greater than / Less than | No | Yes |
+| Field-to-field comparison | No | Yes |
+| Conditional expressions | Limited | Yes |
+| Filtering calculated fields | Depends on pipeline position | Yes |
+
+**Key Takeaway:**
+
+- Use `search` for simple field-value filtering.
+- Use `where` for complex conditions, numeric comparisons, and field-to-field comparisons.
