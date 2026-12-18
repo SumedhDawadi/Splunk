@@ -2036,7 +2036,69 @@ The Splunk Input Settings menu with the Host field value coffelyweb and Index we
 
 
 
+# SPL (Search Processing Language)
 
+## 1. Search for Specific Error Messages
 
-## Search Processing Language (SPL) : 
+Search for events containing specific error-related keywords.
+
+```spl
+index=botsv1 ("error" OR "FAILED" OR "failure")
+```
+
+**Notes:**
+- This search looks for events containing any of the specified keywords.
+- This is not the most efficient way to investigate an issue because it searches broadly.
+- In a real SOC environment, narrow down your search using additional fields such as `src_ip`, `dest_ip`, `user`, and `EventCode`.
+
+---
+
+## 2. Filter Events by Source IP Address
+
+Search for events associated with a specific source IP address.
+
+```spl
+index=botsv1 src_ip="192.168.250.1"
+```
+
+**Notes:**
+- `src_ip` identifies the source IP address associated with an event.
+- Useful when investigating suspicious IP addresses or tracking activity from a particular host.
+- You can further narrow your investigation by adding fields such as `dest_ip`, `user`, or `action`.
+
+---
+
+## 3. Search for Login Failures
+
+Search for failed Windows login attempts using Event ID `4625`.
+
+```spl
+index=botsv1 EventCode=4625
+```
+
+**Notes:**
+- Windows Security Event ID `4625` indicates a failed logon attempt.
+- Useful for identifying potential brute-force attacks, unauthorized access attempts, and suspicious login activity.
+- You can also specify a time range using the **Time Range Picker** in Splunk's Search & Reporting interface.
+
+---
+
+## 4. Combine Searches with Wildcards for Flexible Filtering
+
+Use wildcards to search for values that contain a specific keyword or pattern.
+
+```spl
+index=botsv1 user="*admin*"
+```
+
+**Notes:**
+- The `*` wildcard represents zero or more characters.
+- This search looks for events where the `user` field contains the word `admin`.
+- Before using a field in your search, make sure that the field actually exists in your events.
+- Verify field availability in the **Interesting Fields** or **Selected Fields** section.
+
+**Example matches:**
+- `admin`
+- `administrator`
+- `test_admin`
 
